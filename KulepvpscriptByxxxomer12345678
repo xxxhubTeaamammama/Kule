@@ -1,0 +1,203 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+local ScreenGui = LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("KulelerVsScript_xxxomer12345678")
+if ScreenGui then
+    ScreenGui:Destroy()
+end
+
+ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KulelerVsScript_xxxomer12345678"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 300, 0, 230)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -115)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+local UIListLayout = Instance.new("UIListLayout", MainFrame)
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 6)
+
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 25)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.Text = "xxxxomer12345678 kule savaşları SCRİPT"
+Title.LayoutOrder = 0
+
+local function createButton(name)
+    local btn = Instance.new("TextButton", MainFrame)
+    btn.Size = UDim2.new(1, -12, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(255, 85, 85)
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 18
+    btn.Text = name
+    btn.BorderSizePixel = 0
+    btn.AutoButtonColor = true
+    btn.LayoutOrder = 1
+    return btn
+end
+
+local loops = {}
+
+local btn1 = createButton("Baktığın yere vurma ROKET")
+local btn2 = createButton("ROKET VURMA SEÇMELİ")
+local btn3 = createButton("BOMB YAĞMURU")
+local btn4 = createButton("Hit bomba")
+
+local function stopLoop(loopName, button)
+    if loops[loopName] then
+        loops[loopName]:Disconnect()
+        loops[loopName] = nil
+        button.Text = button.Text:gsub("Durdur: ", "")
+    end
+end
+
+local function startLoop(loopName, button, func)
+    if loops[loopName] then return end
+    button.Text = "Durdur: " .. button.Text
+    loops[loopName] = RunService.Heartbeat:Connect(func)
+end
+
+local loop1Active = false
+btn1.MouseButton1Click:Connect(function()
+    if loop1Active then
+        loop1Active = false
+        stopLoop("loop1", btn1)
+    else
+        loop1Active = true
+        startLoop("loop1", btn1, function()
+            local mousePos = Mouse.Hit.p
+            local args = {
+                [1] = {
+                    ["LaunchCFrame"] = CFrame.new(mousePos) * CFrame.Angles(-0.1683, 0.08319, 0.01412),
+                    ["Player"] = LocalPlayer,
+                    ["Projectile"] = workspace.ProjectileContainer:FindFirstChild("RocketProjectile"),
+                    ["UniqueIdentifier"] = "xxxomer12345678:RocketLauncher:75",
+                    ["Tool"] = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("RocketLauncher"),
+                    ["MousePosition"] = mousePos
+                }
+            }
+            if args[1]["Projectile"] and args[1]["Tool"] then
+                ReplicatedStorage.BBWeapons_Remotes.RocketLauncher.Activate:InvokeServer(unpack(args))
+            end
+            wait(0.1)
+        end)
+    end
+end)
+
+local loop2Active = false
+local targetPos2 = nil
+local mouseClickConn2
+
+btn2.MouseButton1Click:Connect(function()
+    if loop2Active then
+        loop2Active = false
+        targetPos2 = nil
+        if mouseClickConn2 then
+            mouseClickConn2:Disconnect()
+            mouseClickConn2 = nil
+        end
+        stopLoop("loop2", btn2)
+    else
+        loop2Active = true
+        btn2.Text = "Durdur: " .. btn2.Text
+        mouseClickConn2 = Mouse.Button1Down:Connect(function()
+            if loop2Active then
+                targetPos2 = Mouse.Hit.p
+            end
+        end)
+        startLoop("loop2", btn2, function()
+            if targetPos2 then
+                local args = {
+                    [1] = {
+                        ["LaunchCFrame"] = CFrame.new(targetPos2) * CFrame.Angles(-0.1683, 0.08319, 0.01412),
+                        ["Player"] = LocalPlayer,
+                        ["Projectile"] = workspace.ProjectileContainer:FindFirstChild("RocketProjectile"),
+                        ["UniqueIdentifier"] = "xxxomer12345678:RocketLauncher:75",
+                        ["Tool"] = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("RocketLauncher"),
+                        ["MousePosition"] = targetPos2
+                    }
+                }
+                if args[1]["Projectile"] and args[1]["Tool"] then
+                    ReplicatedStorage.BBWeapons_Remotes.RocketLauncher.Activate:InvokeServer(unpack(args))
+                end
+                wait(0.1)
+            end
+        end)
+    end
+end)
+
+local loop3Active = false
+btn3.MouseButton1Click:Connect(function()
+    if loop3Active then
+        loop3Active = false
+        stopLoop("loop3", btn3)
+    else
+        loop3Active = true
+        startLoop("loop3", btn3, function()
+            local mousePos = Mouse.Hit.p
+            local projectile = workspace.ProjectileContainer:FindFirstChild("RocketProjectile")
+            local tool = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("RocketLauncher")
+            if projectile and tool then
+                for i = 1, 5 do -- Aynı anda birkaç roket yağmuru efekti için
+                    local offset = Vector3.new(math.random(-10,10), 0, math.random(-10,10))
+                    local pos = mousePos + offset
+                    local args = {
+                        [1] = {
+                            ["LaunchCFrame"] = CFrame.new(pos) * CFrame.Angles(-0.1683, 0.08319, 0.01412),
+                            ["Player"] = LocalPlayer,
+                            ["Projectile"] = projectile,
+                            ["UniqueIdentifier"] = "xxxomer12345678:RocketLauncher:75",
+                            ["Tool"] = tool,
+                            ["MousePosition"] = pos
+                        }
+                    }
+                    ReplicatedStorage.BBWeapons_Remotes.RocketLauncher.Activate:InvokeServer(unpack(args))
+                end
+            end
+            wait(0.2) -- Çok hızlı atarsa sorun olabilir, hız ayarlandı
+        end)
+    end
+end)
+
+local loop4Active = false
+btn4.MouseButton1Click:Connect(function()
+    if loop4Active then
+        loop4Active = false
+        stopLoop("loop4", btn4)
+    else
+        loop4Active = true
+        startLoop("loop4", btn4, function()
+            local hitObject = workspace.Doomspires and workspace.Doomspires.RED and workspace.Doomspires.RED.Floor7 and workspace.Doomspires.RED.Floor7.Floor and workspace.Doomspires.RED.Floor7.Floor.FloorBrick
+            if not hitObject then return end
+            for _, player in pairs(Players:GetPlayers()) do
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    local pos = player.Character.HumanoidRootPart.Position
+                    local args = {
+                        [1] = {
+                            ["UniqueIdentifier"] = "xxxomer12345678:RocketLauncher:75",
+                            ["HitObject"] = hitObject,
+                            ["Position"] = pos
+                        }
+                    }
+                    ReplicatedStorage.BBWeapons_Remotes.RocketLauncher.Hit:FireServer(unpack(args))
+                    wait(0.1)
+                end
+            end
+        end)
+    end
+end)
